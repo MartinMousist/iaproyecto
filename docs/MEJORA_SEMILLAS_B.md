@@ -53,13 +53,13 @@ Tres entrenamientos con las semillas **42, 1 y 2**, con la receta de B sin ning�
 DenseNet121 con pesos de ImageNet, 224x224, AdamW con tasa 1e-4, hasta 15 épocas con paciencia
 4, lotes de 32, aumento de datos y cada positiva repetida 3 veces por época.
 
-Las configuraciones (`configs/modelo_b_semilla42_cuda.json`, `modelo_b_semilla1.json` y
+Las configuraciones (`configs/modelo_b_semilla42.json`, `modelo_b_semilla1.json` y
 `modelo_b_semilla2.json`) difieren de `configs/modelo_b.json` únicamente en `seed` y en `output`.
 
-**Las tres se entrenan en la misma placa.** El modelo B publicado se entrenó en una Mac M4 con
-MPS; si las semillas 1 y 2 se entrenaran en otra máquina y se compararan contra ese B, el
-cambio de semilla quedaría confundido con el cambio de hardware. Por eso la semilla 42 se
-vuelve a entrenar acá, y las tres comparten placa, versiones y datos.
+**Las tres se entrenan en la misma placa**, una Mac M5 con MPS. El modelo B publicado se
+entrenó en una Mac M4, también con MPS; si las semillas 1 y 2 se entrenaran en otra máquina y
+se compararan contra ese B, el cambio de semilla quedaría confundido con el cambio de hardware.
+Por eso la semilla 42 se vuelve a entrenar acá, y las tres comparten placa, versiones y datos.
 
 La diferencia entre esa semilla 42 reentrenada y el B publicado se informa aparte, como una
 medición del efecto del hardware, no de la semilla.

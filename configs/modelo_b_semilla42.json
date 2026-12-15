@@ -1,6 +1,6 @@
 {
   "data": "data/processed/nih_effusion_pa_modelo_b_v1",
-  "output": "models/modelo_b_semilla42_cuda",
+  "output": "models/modelo_b_semilla42",
   "architecture": "densenet121",
   "pretrained": true,
   "epochs": 15,
