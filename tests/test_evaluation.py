@@ -42,6 +42,39 @@ class MetricsTests(unittest.TestCase):
         again = bootstrap(labels, patients, lambda chosen: {'chosen': chosen}, 50, 0)
         self.assertTrue(all(np.array_equal(x['chosen'], y['chosen']) for x, y in zip(seen, again)))
 
+    def test_recall_cuenta_los_positivos_perdidos(self):
+        """Caso a mano con tp, fp, fn y tn todos distintos.
+
+        Si el recall usara fp en lugar de fn daria 7/11, y si dividiera por el
+        total daria 7/30. Solo 7/10 pasa esta prueba.
+        """
+        labels = [1] * 10 + [0] * 20
+        scores = [1.0] * 7 + [0.0] * 3 + [1.0] * 4 + [0.0] * 16
+        metrics = binary_metrics(labels, scores, 0.5)
+        self.assertEqual((metrics['tp'], metrics['fp'], metrics['fn'], metrics['tn']), (7, 4, 3, 16))
+        self.assertAlmostEqual(metrics['recall'], 7 / 10)
+        self.assertAlmostEqual(metrics['precision'], 7 / 11)
+        self.assertAlmostEqual(metrics['specificity'], 16 / 20)
+        self.assertAlmostEqual(metrics['f1'], 2 * 7 / (2 * 7 + 4 + 3))
+        self.assertEqual(binary_metrics([0, 0], [1.0, 1.0], 0.5)['recall'], 0.0)
+
+    def test_bootstrap_sortea_tantos_pacientes_como_hay(self):
+        """Cada remuestra tiene que tener tantos pacientes como el conjunto original.
+
+        La prueba de que los pacientes entran enteros no alcanza: sortear de menos,
+        de mas o uno solo tambien deja grupos completos y cambiaria el ancho del
+        intervalo de confianza sin que ninguna prueba lo note.
+        """
+        patients = np.array(['a', 'a', 'b', 'c', 'c', 'c', 'd'])
+        labels = np.array([1, 1, 0, 1, 1, 0, 0])
+        sizes = {'a': 2, 'b': 1, 'c': 3, 'd': 1}
+        samples = bootstrap(labels, patients, lambda chosen: {'chosen': chosen}, 60, 0)
+        self.assertTrue(samples)
+        for sample in samples:
+            picked = patients[sample['chosen']]
+            drawn = sum((picked == patient).sum() // size for patient, size in sizes.items())
+            self.assertEqual(drawn, len(sizes))
+
 
 class EvaluationTests(unittest.TestCase):
     def setUp(self):
